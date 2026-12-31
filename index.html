@@ -7,7 +7,11 @@ button,select{display:block;width:100%;margin:12px 0;min-height:48px;padding:10p
 #gear{width:48px;border:0;background:none;font-size:24px;padding:0;margin:0;text-align:center}
 .ok{background:#d9f0d9}.no{background:#f8dcd8}small{color:#555}.two{display:flex;gap:8px}.two div{flex:1;min-width:0}a{color:inherit}
 .next{background:#1d5fbf;color:#fff;border:0;font-size:22px;font-weight:700;text-align:center;min-height:64px}
-.aux{display:flex;gap:12px;margin:24px 0}.aux button{flex:1;margin:0;text-align:center;background:none;border-color:#889}.know{order:-1}.card{border-radius:12px;padding:10px 14px;margin:8px 0}.card p{margin:6px 0}</style></head><body>
+.aux{display:flex;gap:12px;margin:24px 0}.aux button{flex:1;margin:0;text-align:center;background:none;border-color:#889}.know{order:-1}.card{border-radius:12px;padding:10px 14px;margin:8px 0}.card p{margin:6px 0}html,body{overscroll-behavior-y:contain}
+button{touch-action:manipulation}.opt{min-height:68px;margin:18px 0;font-size:19px}
+#zoom{position:fixed;inset:0;background:#000;overflow:auto;overscroll-behavior:contain;z-index:9}#zoom[hidden]{display:none}
+#zoom img{width:100%;max-width:none;max-height:none;border-radius:0;display:block}#zoom.big img{width:300%}
+#zoom button{position:fixed;right:12px;bottom:24px;width:auto;min-height:56px;text-align:center}img{cursor:zoom-in}</style></head><body>
 <header><h1>Lintuvisa</h1><button id="gear" aria-label="Asetukset">⚙︎</button></header><small id="score"></small><div id="cfg" hidden><h3>Kysymystyyppi</h3><select id="mode"><option value="both">Kuva ja ääni</option><option value="pic">Kuvavisa</option><option value="snd">Äänivisa</option></select><label>Xeno-canto API-avain (tallentuu vain tähän selaimeen)<input type="password" id="key" autocomplete="off" style="width:100%;min-height:48px;box-sizing:border-box"></label><details><summary>Mistä saan avaimen?</summary><ol><li>Rekisteröidy ilmaiseksi osoitteessa <a href="https://xeno-canto.org" target="_blank">xeno-canto.org</a>.</li><li>Vahvista sähköpostiosoitteesi viestissä olevasta linkistä.</li><li>Kirjaudu ja avaa <a href="https://xeno-canto.org/account" target="_blank">xeno-canto.org/account</a>.</li><li>Kopioi API key ja liitä se yllä olevaan kenttään.</li></ol></details><small id="xcs">Ilman avainta äänet haetaan iNaturalistista.</small><h3>Lintujen nimet kysymyksissä</h3><select id="lang"><option value="en">Englanniksi</option><option value="fi">Suomeksi</option></select><h3>Mitä kysytään?</h3><select id="set"><option value="a">Kaikki lajit</option><option value="1">Vain elikset</option><option value="w">Harjoittele virheitäni</option></select><h3>Omat listat</h3><details id="w"><summary>Vaikeimmat lintuni ja osatut</summary><div id="wl"></div></details><h3>Varmuuskopio</h3><button id="cp">Kopioi lista</button><button id="dl">Tallenna Exceliin (CSV)</button><label>Palauta tallennettu lista: <input type="file" id="up" accept=".csv"></label><button id="back">Palauta osatut kyselyyn</button><button id="rs">Tyhjennä lista</button><textarea id="ta" rows="6" style="width:100%" hidden></textarea><button id="close">Takaisin visaan</button></div><div id="q"></div>
 <script>
 const M={"White-eyed Slaty Flycatcher": "Tasaisen liuskeenharmaa, leveä valkoinen silmärengas. Ylängöt.", "Southern Black Flycatcher": "Kauttaaltaan kiiltävän musta, tumma silmä, pyrstön kärki tasainen.", "African Grey Flycatcher": "Harmaanruskea, alta vaaleampi. Otsalla ja päälaella hienoa tummaa viirua, rinta viiruton.", "Pale Flycatcher": "Tasaisen vaalea harmaanruskea, päälaki ja rinta viiruttomat. Pitkähkö pyrstö, vaalea ohjas.", "Spotted Flycatcher": "Päälaella ja rinnassa selvät viirut. Pitkät siivet, pystyasento.", "Gambaga Flycatcher": "Kuin ruskea harmaasieppo, mutta rinnan viirut sumeat, alanokan tyvi kellanoranssi ja siivet lyhyemmät.", "African Dusky Flycatcher": "Pieni, pyöreä ja tumman harmaanruskea, rinta ja kyljet sumean juovikkaat, kurkku vaalea.", "Ashy Flycatcher": "Puhtaan siniharmaa, tumma ohjas ja valkoinen katkonainen silmärengas, alta vaalea.", "African Paradise Flycatcher": "Töyhtö, sininen nokka ja silmärengas, oranssinruskea selkä tai pyrstö. Koiraalla usein pitkät pyrstösulat.", "Blue-mantled Crested Flycatcher": "Töyhtö, sinimusta pää, siniharmaa selkä, valkoinen vatsa.", "Little Yellow Flycatcher": "Hyvin pieni, alta kirkkaankeltainen, päältä oliivinvihreä.", "Black Kite": "Tummanruskea, pyrstössä matala lovi, joka häviää levitettynä.", "Black-winged Kite": "Pieni, vaaleanharmaa, musta olkalaikku, punainen silmä. Lekuttelee.", "African Fish Eagle": "Valkoinen pää, rinta ja pyrstö, kastanjanruskea vatsa.", "Black-chested Snake Eagle": "Tumma pää ja rinta, valkoinen vatsa, keltaiset silmät, paljaat vaaleat jalat.", "Brown Snake Eagle": "Kokoruskea, iso pää, keltaiset silmät, paljaat vaaleat jalat.", "Southern Banded Snake Eagle": "Harmaanruskea, vatsassa raidat, pyrstössä useita leveitä juovia.", "African Marsh Harrier": "Ruskea, siivissä ja pyrstössä selvät poikkijuovat.", "Western Marsh Harrier": "Kookas suohaukka. Naaras tummanruskea, kermanvärinen päälaki. Koiraalla harmaat siipikentät.", "Montagu’s Harrier": "Hoikka. Koiraalla musta siipijuova ja rusehtavat kylkiviirut.", "Pallid Harrier": "Koiras hyvin vaalea, siivenkärjessä kapea musta kiila. Naaraalla vaalea kaulus.", "Eastern Chanting Goshawk": "Vaaleanharmaa, pitkät punaiset jalat, punainen vahanahka, valkoinen yläperä.", "Gabar Goshawk": "Pienempi, harmaa, punaiset jalat ja vahanahka, valkoinen yläperä, raidallinen vatsa.", "Lizard Buzzard": "Tanakka, harmaa, kurkussa musta pystyviiru, pyrstössä leveä valkoinen juova.", "Levant Sparrowhawk": "Tumma silmä, mustat siivenkärjet vaaleaa alapuolta vasten.", "African Goshawk": "Alta punaruskearaitainen, keltainen silmä, harmaa vahanahka, keltaiset jalat.", "Little Sparrowhawk": "Hyvin pieni, valkoinen yläperä, kaksi valkoista täplää pyrstön päällä, keltainen silmärengas.", "Black Sparrowhawk": "Iso, päältä musta, alta valkoinen ja mustalaikkuinen kyljistä (on myös tumma muoto).", "African Harrier Hawk": "Harmaa, paljas keltainen naamaiho, mustassa pyrstössä leveä valkoinen juova.", "European Honey Buzzard": "Pieni, kyyhkymäinen pää, pitkässä pyrstössä tyvijuovat ja leveä kärkijuova.", "Grasshopper Buzzard": "Hoikka, siivissä punaruskeat kentät, kurkussa tumma viiru.", "Augur Buzzard": "Päältä tumma, alta valkoinen (tai musta), lyhyt oranssinpunainen pyrstö.", "Steppe Buzzard": "Ruskea, vaalea rintavyö, pyrstö hienojuovainen, usein punertava.", "Tawny Eagle": "Ruskea, suupieli yltää vain silmän keskikohdalle, silmä usein vaalea.", "Steppe Eagle": "Tumma, keltainen suupieli jatkuu silmän takareunan tasalle.", "Wahlberg’s Eagle": "Pieni, pieni töyhtö, pitkä kapea tasapäinen pyrstö.", "Lesser Spotted Eagle": "Ruskea, tiiviit ”housut”, pyöreät sieraimet, yläperässä vaalea kaari.", "African Hawk Eagle": "Päältä mustanruskea, alta valkoinen ja viiruinen, pyrstössä musta kärkivyö.", "Booted Eagle": "Pieni, valkoiset olkalaikut, vaalea tai tumma muoto.", "Ayres’s Hawk Eagle": "Alta voimakkaasti mustatäpläinen, valkoinen otsa, pieni töyhtö.", "Long-crested Eagle": "Musta, pitkä roikkuva töyhtö, siivissä valkoiset läiskät.", "Verreaux's Eagle": "Musta, selässä valkoinen V, kalliomaastot.", "Martial Eagle": "Hyvin iso, tumma pää ja rinta, valkoinen vatsa pienin täplin, siivet alta tummat.", "Crowned Eagle": "Iso metsäkotka, töyhtö, alta tiheästi juovikas, punaruskeat siiven alapeitinhöyhenet.", "Lesser Kestrel": "Koiraan selkä täplätön, siivessä siniharmaa kenttä, vaaleat kynnet.", "Common Kestrel": "Koiraan selkä täplikäs, viiksijuova, mustat kynnet.", "Greater Kestrel": "Kauttaaltaan kellanruskea ja juovikas, aikuisella vaalea silmä, ei viiksijuovaa.", "Pygmy Falcon": "Varpusta vähän isompi, valkoinen alapuoli, naaraalla ruskea selkä.", "Lanner Falcon": "Punaruskea takaraivo, vaalea alapuoli.", "Peregrine Falcon": "Musta huppu ja leveä viiksijuova, alta poikkiraidallinen, tanakka."};
@@ -107,26 +111,36 @@ function info(b){return cache[b[1]]||(cache[b[1]]=(async()=>{
  if(ke.filter(p=>!B.includes(p.id)).length>=5)return ke;
  return[...ke,...all.filter(p=>!ke.some(k=>k.id==p.id))]
 })().catch(e=>{delete cache[b[1]];throw e}))}
-const pic=p=>{const d=document.createElement('div'),i=new Image(),c=document.createElement('small');i.src=p.medium_url;i.alt='Lintukuva';c.textContent=p.attribution;d.append(i,c);return d};
+const pic=p=>{const d=document.createElement('div'),i=new Image(),c=document.createElement('small');i.src=p.medium_url.replace('/medium.','/large.');i.addEventListener('error',()=>{if(i.src!=p.medium_url)i.src=p.medium_url},{once:true});i.alt='Lintukuva';c.textContent=p.attribution;d.append(i,c);return d};
 function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+let ready=null;
+async function pick(pool,mode){
+ let err=0;
+ for(let t=0;t<=pool.length*2;t++){
+  if(!deck.length)deck=mix([...pool]);
+  const b=deck.pop();
+  try{const g=(await info(b)).filter(p=>!B.includes(p.id));if(!g.length)continue;
+   let a=[];if(mode!='pic')a=okSnd(await sounds(b).catch(e=>{if(mode=='snd')throw e;return[]}));
+   const so=a[Math.random()*a.length|0];
+   if(mode!='snd'||so)return{b,ph:g[Math.random()*g.length|0],so}}
+  catch(e){if(++err>2)throw e}
+ }
+ return null}
 async function next(){
  if(R.length>=20){summary();return}
  AU.pause();const me=++run,q=$('q'),v=$('set').value,pool=D.filter(b=>!K.includes(b[0])&&(v=='a'||(v=='w'?W[b[0]]:b[2]==v)));
  if(!pool.length){q.textContent='Tässä ryhmässä ei ole kyseltäviä lajeja. Valitse toinen ryhmä tai palauta osatut.';return}
  q.textContent='Haetaan kuvaa…';
- let b,ph,so,err=0;const mode=$('mode').value;
- $('q').textContent=mode=='snd'?'Haetaan ääntä…':'Haetaan kuvaa…';
- let tries=0;
- while(!ph){
-  if(tries++>pool.length*2){q.textContent='Tässä ryhmässä ei ole enää käytettäviä kuvia.';return}
-  if(!deck.length)deck=mix([...pool]);
-  b=deck.pop();
-  try{const l=await info(b);if(me!=run)return;const g=l.filter(p=>!B.includes(p.id));
-   let a=[];if(g.length&&mode!='pic'){a=okSnd(await sounds(b).catch(e=>{if(mode=='snd')throw e;return[]}));if(me!=run)return}
-   so=a[Math.random()*a.length|0];
-   if(g.length&&(mode!='snd'||so))ph=g[Math.random()*g.length|0]}
-  catch(e){if(me!=run)return;if(++err>2){q.textContent='Kuvien haku ei onnistu. Tarkista verkkoyhteys.';el('button','Yritä uudelleen',q).onclick=next;return}}
- }
+ const mode=$('mode').value,key=v+mode;
+ q.textContent=mode=='snd'?'Haetaan ääntä…':'Haetaan kuvaa…';
+ let got=null;const r=ready;ready=null;
+ if(r&&r.key==key){got=await r.p;if(me!=run)return}
+ if(got&&(K.includes(got.b[0])||B.includes(got.ph.id)||(got.so&&B.includes(-got.so.id))))got=null;
+ if(!got){try{got=await pick(pool,mode)}catch(e){if(me!=run)return;q.textContent='Kuvien haku ei onnistu. Tarkista verkkoyhteys.';el('button','Yritä uudelleen',q).onclick=next;return}}
+ if(me!=run)return;
+ if(!got){q.textContent='Tässä ryhmässä ei ole enää käytettäviä kuvia.';return}
+ const{b,ph,so}=got;
+ ready={key,p:pick(pool,mode).then(n=>{if(n){new Image().src=n.ph.medium_url.replace('/medium.','/large.');if(n.so){const x=new Audio();x.preload='auto';x.src=n.so.file_url}}return n}).catch(()=>null)};
  const idx=D.indexOf(b),seen=(W[b[0]]||{s:[]}).s;
  const near=x=>Math.abs(D.indexOf(x)-idx)<=12;
  const rest=D.filter(x=>x!=b),picks=[];
@@ -144,7 +158,7 @@ async function next(){
   let started=false;const go=()=>{if(started||me!=run)return;started=true;play()};
   img.querySelector('img').onload=go;img.querySelector('img').onerror=go}else if(mode=='both')el('small','Tälle lajille ei löytynyt äänitettä.',q);
  el('h3','Mikä lintu tämä on?',q);
- const btns=opts.map(o=>{const x=el('button',nm(o),q);x.onclick=()=>answer(o);return x});
+ const btns=opts.map(o=>{const x=el('button',nm(o),q);x.classList.add('opt');x.onclick=()=>answer(o);return x});
  const nav=el('div','',q),aux=el('div','',q);aux.className='aux';
  const skip=el('button',mode=='snd'?'Huono ääni':'Huono kuva',aux);
  skip.onclick=()=>{B.push(mode=='snd'?-so.id:ph.id);try{localStorage.setItem('kenia-huonot',JSON.stringify(B))}catch(e){}next()};
@@ -154,7 +168,7 @@ async function next(){
  function answer(o){
   skip.remove();img.hidden=false;R.push({b,o});n++;if(o==b)ok++;
   const bad=el('button','Huono kuva',aux);if(so){const bs=el('button','Huono ääni',aux);bs.onclick=()=>{B.push(-so.id);keep('kenia-huonot',B);bs.textContent='Ääntä ei soiteta enää';bs.disabled=true}}bad.onclick=()=>{B.push(ph.id);try{localStorage.setItem('kenia-huonot',JSON.stringify(B))}catch(e){}bad.textContent='Kuvaa ei näytetä enää';bad.disabled=true};$('score').textContent=`Oikein ${ok} / ${n}`;
-  btns.forEach((x,i)=>{x.textContent=fi(opts[i]);x.disabled=true;if(opts[i]==b)x.className='ok';else if(opts[i]==o)x.className='no'});
+  btns.forEach((x,i)=>{x.textContent=fi(opts[i]);x.disabled=true;if(opts[i]==b)x.classList.add('ok');else if(opts[i]==o)x.classList.add('no')});
   const nx=el('button',R.length>=20?'Näytä kooste →':'Seuraava →',nav);nx.className='next';nx.onclick=next;
   if(o!=b){const e=W[b[0]]||(W[b[0]]={n:0,s:[]});e.n++;if(!e.s.includes(o[0]))e.s.push(o[0]);save();list()}
   if(o!=b)compare(fb,b,o,ph);
@@ -169,7 +183,7 @@ async function marks(b){
  return s.length>900?s.slice(0,s.lastIndexOf('. ',900)+1):s
 }
 async function wikiPic(b){
- const j=await get('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=600&titles='+encodeURIComponent(b[1]));
+ const j=await get('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=1280&titles='+encodeURIComponent(b[1]));
  const pg=Object.values(j.query.pages)[0];if(!pg.thumbnail)return null;
  const d=document.createElement('div'),i=new Image();i.src=pg.thumbnail.source;i.alt=en(b[0]);d.append(i);
  const l=el('a','Kuva: Wikipedia – tekijä ja lisenssi',el('small','',d));l.href='https://en.wikipedia.org/wiki/File:'+encodeURIComponent(pg.pageimage);l.target='_blank';
@@ -209,5 +223,11 @@ try{$('key').value=localStorage.getItem('kenia-xc')||''}catch(e){}
 $('key').onchange=()=>{try{localStorage.setItem('kenia-xc',$('key').value.trim())}catch(e){}for(const k in scache)delete scache[k];next()};
 try{$('lang').value=localStorage.getItem('kenia-kieli')||'en'}catch(e){}
 $('lang').onchange=()=>{try{localStorage.setItem('kenia-kieli',$('lang').value)}catch(e){}next()};
+const Z=document.createElement('div');Z.id='zoom';Z.hidden=true;
+const zi=new Image();zi.alt='Suurennettu lintukuva';const zc=document.createElement('button');zc.textContent='✕ Sulje';Z.append(zi,zc);document.body.append(Z);
+document.addEventListener('click',e=>{const t=e.target;if(t.tagName=='IMG'&&t!=zi){zi.src=t.currentSrc||t.src;Z.classList.remove('big');Z.hidden=false;Z.scrollTo(0,0)}});
+zc.onclick=()=>Z.hidden=true;
+zi.onclick=e=>{const fx=e.offsetX/zi.clientWidth,fy=e.offsetY/zi.clientHeight,big=Z.classList.toggle('big');
+ if(big)Z.scrollTo(fx*zi.clientWidth-Z.clientWidth/2,fy*zi.clientHeight-Z.clientHeight/2)};
 $('set').onchange=()=>{deck=[];next()};next();
 </script></body></html>
