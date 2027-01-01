@@ -10,7 +10,7 @@ button,select{display:block;width:100%;margin:12px 0;min-height:48px;padding:10p
 .aux{display:flex;gap:12px;margin:24px 0}.aux button{flex:1;margin:0;text-align:center;background:none;border-color:#889}.know{order:-1}.card{border-radius:12px;padding:10px 14px;margin:8px 0}.card p{margin:6px 0}html,body{overscroll-behavior-y:contain}
 button{touch-action:manipulation}.opt{min-height:68px;margin:18px 0;font-size:19px}
 #zoom{position:fixed;inset:0;background:#000;overflow:auto;overscroll-behavior:contain;z-index:9}#zoom[hidden]{display:none}
-#zoom img{width:100%;max-width:none;max-height:none;border-radius:0;display:block}#zoom.big img{width:300%}
+#zoom img{width:200%;max-width:none;max-height:none;border-radius:0;display:block}#zoom.big img{width:400%}
 #zoom button{position:fixed;right:12px;bottom:24px;width:auto;min-height:56px;text-align:center}img{cursor:zoom-in}</style></head><body>
 <header><h1>Lintuvisa</h1><button id="gear" aria-label="Asetukset">⚙︎</button></header><small id="score"></small><div id="cfg" hidden><h3>Kysymystyyppi</h3><select id="mode"><option value="both">Kuva ja ääni</option><option value="pic">Kuvavisa</option><option value="snd">Äänivisa</option></select><label>Xeno-canto API-avain (tallentuu vain tähän selaimeen)<input type="password" id="key" autocomplete="off" style="width:100%;min-height:48px;box-sizing:border-box"></label><details><summary>Mistä saan avaimen?</summary><ol><li>Rekisteröidy ilmaiseksi osoitteessa <a href="https://xeno-canto.org" target="_blank">xeno-canto.org</a>.</li><li>Vahvista sähköpostiosoitteesi viestissä olevasta linkistä.</li><li>Kirjaudu ja avaa <a href="https://xeno-canto.org/account" target="_blank">xeno-canto.org/account</a>.</li><li>Kopioi API key ja liitä se yllä olevaan kenttään.</li></ol></details><small id="xcs">Ilman avainta äänet haetaan iNaturalistista.</small><h3>Lintujen nimet kysymyksissä</h3><select id="lang"><option value="en">Englanniksi</option><option value="fi">Suomeksi</option></select><h3>Mitä kysytään?</h3><select id="set"><option value="a">Kaikki lajit</option><option value="1">Vain elikset</option><option value="w">Harjoittele virheitäni</option></select><h3>Omat listat</h3><details id="w"><summary>Vaikeimmat lintuni ja osatut</summary><div id="wl"></div></details><h3>Varmuuskopio</h3><button id="cp">Kopioi lista</button><button id="dl">Tallenna Exceliin (CSV)</button><label>Palauta tallennettu lista: <input type="file" id="up" accept=".csv"></label><button id="back">Palauta osatut kyselyyn</button><button id="rs">Tyhjennä lista</button><textarea id="ta" rows="6" style="width:100%" hidden></textarea><button id="close">Takaisin visaan</button></div><div id="q"></div>
 <script>
@@ -225,9 +225,12 @@ try{$('lang').value=localStorage.getItem('kenia-kieli')||'en'}catch(e){}
 $('lang').onchange=()=>{try{localStorage.setItem('kenia-kieli',$('lang').value)}catch(e){}next()};
 const Z=document.createElement('div');Z.id='zoom';Z.hidden=true;
 const zi=new Image();zi.alt='Suurennettu lintukuva';const zc=document.createElement('button');zc.textContent='✕ Sulje';Z.append(zi,zc);document.body.append(Z);
-document.addEventListener('click',e=>{const t=e.target;if(t.tagName=='IMG'&&t!=zi){zi.src=t.currentSrc||t.src;Z.classList.remove('big');Z.hidden=false;Z.scrollTo(0,0)}});
+const centre=(fx,fy)=>Z.scrollTo(fx*zi.offsetWidth-Z.clientWidth/2,fy*zi.offsetHeight-Z.clientHeight/2);
+document.addEventListener('click',e=>{const t=e.target;if(t.tagName!='IMG'||t==zi)return;
+ const fx=e.offsetX/t.clientWidth,fy=e.offsetY/t.clientHeight;
+ Z.classList.remove('big');Z.hidden=false;zi.onload=()=>centre(fx,fy);zi.src=t.currentSrc||t.src;if(zi.complete)centre(fx,fy)});
 zc.onclick=()=>Z.hidden=true;
-zi.onclick=e=>{const fx=e.offsetX/zi.clientWidth,fy=e.offsetY/zi.clientHeight,big=Z.classList.toggle('big');
- if(big)Z.scrollTo(fx*zi.clientWidth-Z.clientWidth/2,fy*zi.clientHeight-Z.clientHeight/2)};
+zi.onclick=e=>{if(Z.classList.contains('big')){Z.hidden=true;return}
+ const fx=e.offsetX/zi.offsetWidth,fy=e.offsetY/zi.offsetHeight;Z.classList.add('big');centre(fx,fy)};
 $('set').onchange=()=>{deck=[];next()};next();
 </script></body></html>
